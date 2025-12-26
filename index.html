@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تحديث مركز العمليات الصحة</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="./assets/logo-left.png" alt="Logo Left" />
+    </div>
+
+    <h1 class="title">تحديث مركز العمليات الصحة</h1>
+
+    <div class="brand">
+      <img class="logo" src="./assets/logo-right.png" alt="Logo Right" />
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>النتيجة النهائية</h2>
+        <div class="head-actions">
+          <button id="copyBtn" class="btn btn-primary">نسخ للحافظة</button>
+          <button id="clearAllBtn" class="btn btn-ghost">مسح الكل</button>
+        </div>
+      </div>
+
+      <textarea id="finalText" class="final" readonly placeholder="ستظهر النتيجة هنا..."></textarea>
+      <div class="hint">المستلم لا يُحسب ضمن عدد الميدان تلقائيًا.</div>
+    </section>
+
+    <section class="panel">
+      <div class="grid two">
+        <div class="field">
+          <label>المستلم — الاسم</label>
+          <input id="receiverName" type="text" placeholder="مثال: محمد تبر" />
+        </div>
+        <div class="field">
+          <label>المستلم — الكود</label>
+          <input id="receiverCode" type="text" placeholder="مثال: D1" />
+        </div>
+
+        <div class="field">
+          <label>النائب — الاسم</label>
+          <input id="deputyName" type="text" placeholder="مثال: شيرو هاروتو" />
+        </div>
+        <div class="field">
+          <label>النائب — الكود</label>
+          <input id="deputyCode" type="text" placeholder="مثال: D2" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="panel-head">
+        <h2>استخراج من صورة OCR</h2>
+        <div class="head-actions">
+          <label class="btn btn-secondary file-btn">
+            رفع/إسقاط صورة
+            <input id="imageInput" type="file" accept="image/*" hidden />
+          </label>
+          <button id="runOcrBtn" class="btn btn-secondary">تشغيل OCR</button>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <div class="dz-title">اسحب صورة هنا أو اضغط زر رفع</div>
+        <div class="dz-sub">يفضّل صورة واضحة + قص القائمة فقط لنتائج أفضل.</div>
+      </div>
+
+      <div class="ocr-row">
+        <div class="field grow">
+          <label>نص OCR الخام (اختياري للتجربة/التعديل)</label>
+          <textarea id="ocrRaw" rows="6" placeholder="سيظهر نص OCR هنا..."></textarea>
+        </div>
+        <div class="ocr-actions">
+          <button id="parseOcrBtn" class="btn btn-primary">تحويل OCR إلى سطور</button>
+          <button id="demoFillBtn" class="btn btn-ghost">تجربة مثال</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="panel-head">
+        <h2>القائمة (الكود/الاسم/الموقع)</h2>
+        <div class="head-actions">
+          <button id="addRowBtn" class="btn btn-primary">إضافة سطر جديد</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:140px">الكود</th>
+              <th>الاسم</th>
+              <th style="width:170px">الموقع</th>
+              <th style="width:150px">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="rowsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>الملاحظات</h2>
+      </div>
+      <textarea id="notes" class="notes" rows="3" placeholder="مثال: تحديث"></textarea>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">إضافة سطر</h3>
+        <button id="modalClose" class="icon-btn" aria-label="Close">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="grid two">
+          <div class="field">
+            <label>الكود</label>
+            <input id="mCode" type="text" placeholder="DA2 (أو الصق: DA2 وليد حرب)" />
+          </div>
+          <div class="field">
+            <label>الموقع</label>
+            <select id="mLoc">
+              <option value="لوس">لوس</option>
+              <option value="ساندي">ساندي</option>
+              <option value="بوليتو">بوليتو</option>
+              <option value="خارج الخدمة">خارج الخدمة</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label>الاسم</label>
+            <input id="mName" type="text" placeholder="اسم عربي (أو الصق: وليد حرب DA2)" />
+          </div>
+        </div>
+
+        <div class="modal-hint">
+          إذا لصقت سطر كامل مثل: <b>DA2 وليد حرب</b> راح يتوزع تلقائيًا (الكود/الاسم).
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modalDelete" class="btn btn-danger hidden">حذف</button>
+        <button id="modalSave" class="btn btn-primary">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tesseract.js (OCR) -->
+  <script src="https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
